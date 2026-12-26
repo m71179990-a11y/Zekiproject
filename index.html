@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PİYASA KIRICI — A'dan Z'ye Hemen Sat & Fiyat Analiz</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #070b09;
+      color: #f1f5f3;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pk-card {
+      background: linear-gradient(180deg, #101714 0%, #0b110e 100%);
+      border: 1px solid rgba(34, 197, 94, 0.16);
+    }
+    .pk-glow {
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.18);
+    }
+    input[type="range"] {
+      accent-color: #22c55e;
+    }
+    select option {
+      background-color: #0d1411;
+      color: #f1f5f3;
+    }
+    .tab-active {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+    .cat-active {
+      background: #22c55e;
+      color: #041008;
+      border-color: #22c55e;
+      font-weight: 800;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .pk-input {
+      width: 100%;
+      border-radius: 0.75rem;
+      background-color: rgba(0,0,0,0.52);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 0.58rem 0.75rem;
+      font-size: 0.85rem;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .pk-input:focus {
+      border-color: #4ade80;
+    }
+    .pk-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #a1a1aa;
+      margin-bottom: 0.25rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-20">
+  <div class="max-w-lg mx-auto px-3.5 pt-4">
+
+    <!-- Üst Başlık -->
+    <header class="flex items-center justify-between mb-3.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" aria-hidden="true">
+            <path d="M19.5 4L28 4C29.66 4 31 5.34 31 7V15.5L16.5 30L6 19.5L19.5 4Z" fill="#22c55e"/>
+            <circle cx="25.5" cy="9.5" r="2" fill="#070b09"/>
+            <path d="M21 11L13.5 19.5H18.5L15 27.5L23.5 18H18.5L21 11Z" fill="#070b09"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-black tracking-tight leading-none text-white">PİYASA KIRICI</h1>
+          <p class="text-[11px] text-emerald-400 font-medium mt-0.5">A'dan Z'ye Hemen Sat &amp; Fiyat Analiz</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="openApiModalBtn"
+                class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 text-zinc-200 border border-white/15 hover:border-emerald-500/40 transition flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="apiStatusLabel">AI Key</span>
+        </button>
+        <a href="https://whatsapp.com/channel/0029Vb9X4xZFsn0oe5KtQ60W" target="_blank" rel="noopener noreferrer"
+           class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition flex items-center gap-1">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          Kanal
+        </a>
+      </div>
+    </header>
+
+    <!-- Alt Sekme / Mobil Navigasyon -->
+    <nav class="grid grid-cols-4 gap-1.5 mb-3.5" aria-label="Bölümler">
+      <button type="button" data-tab="calc" class="tab-btn tab-active flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-white/10 text-[11px] font-semibold transition">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 mb-0.5"></i>
+        <span>Analiz</span>
+      </button>
+      <button type="button" data-tab="search" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-white/10 text-zinc-400 text-[11px] font-semibold transition">
+        <i data-lucide="search" class="w-4 h-4 mb-0.5"></i>
+        <span>Araştır</span>
+      </button>
+      <button type="button" data-tab="post" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-white/10 text-zinc-400 text-[11px] font-semibold transition">
+        <i data-lucide="message-square-text" class="w-4 h-4 mb-0.5"></i>
+        <span>İlan</span>
+      </button>
+      <button type="button" data-tab="saved" class="tab-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border border-white/10 text-zinc-400 text-[11px] font-semibold transition relative">
+        <i data-lucide="bookmark" class="w-4 h-4 mb-0.5"></i>
+        <span>Kayıt</span>
+        <span id="savedBadge" class="hidden absolute top-1 right-2 bg-emerald-500 text-black text-[9px] font-extrabold rounded-full px-1.5 leading-tight">0</span>
+      </button>
+    </nav>
+
+    <!-- ===================== SEKME 1: A'DAN Z'YE ANALİZ & FİYAT ===================== -->
+    <section id="tab-calc" class="space-y-3">
+
+      <!-- Kategori Seçici -->
+      <div class="pk-card rounded-2xl p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-zinc-200">Kategori Seç (Özel Form Açılır)</span>
+          <button type="button" id="resetBtn" class="text-[11px] text-zinc-400 hover:text-emerald-400 flex items-center gap-1 transition">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Sıfırla
+          </button>
+        </div>
+        <div id="categoryChips" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- Kategoriye Özel A'dan Z'ye Özellikler -->
+      <div class="pk-card rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="formHeading" class="text-xs font-extrabold text-emerald-400 uppercase tracking-wide">Araç Bilgileri</h2>
+          <span class="text-[10px] text-zinc-400">Otomatik fiyat etkisi aktif</span>
+        </div>
+        <div id="dynamicForm" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Baz Piyasa Değeri & İndirim Ayarı -->
+      <div class="pk-card rounded-2xl p-3.5 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="baseMarketPrice" class="pk-label">Temiz Emsal Piyasa Değeri (TL)</label>
+            <input id="baseMarketPrice" type="number" inputmode="numeric" min="0" placeholder="40000" class="pk-input border-emerald-500/40 font-bold" />
+          </div>
+          <div>
+            <label for="listingFee" class="pk-label">Paylaşım / Komisyon (TL)</label>
+            <input id="listingFee" type="number" inputmode="numeric" min="0" placeholder="1000" class="pk-input font-semibold" />
+          </div>
+        </div>
+
+        <div class="pt-0.5">
+          <div class="flex items-center justify-between mb-1">
+            <label for="discountSlider" class="text-xs font-semibold text-zinc-300">Acil Satış İndirim Payı</label>
+            <span id="discountBadge" class="text-xs font-extrabold text-emerald-400 bg-emerald-500/15 px-2 py-0.5 rounded-md">%15</span>
+          </div>
+          <input id="discountSlider" type="range" min="5" max="40" step="1" value="15" class="w-full h-2 rounded-lg cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-zinc-500 mt-1">
+            <span>%5 Normal</span>
+            <span>%15 Hızlı Sat</span>
+            <span>%25 Kelepir</span>
+            <span>%40 Acil</span>
+          </div>
+        </div>
+
+        <!-- Otomatik Özellik Etkisi Özeti -->
+        <div id="adjustBreakdownBox" class="rounded-xl bg-black/45 border border-white/10 p-2.5 text-[11px] space-y-1">
+          <!-- JS dolduracak -->
+        </div>
+      </div>
+
+      <!-- Önerilen Hemen Sat Kartı -->
+      <div class="rounded-2xl p-4 bg-gradient-to-br from-emerald-600/25 via-emerald-950/60 to-black border border-emerald-500/45 pk-glow">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider font-bold text-emerald-300">Önerilen "Hemen Sat" Fiyatı</p>
+            <p id="fastSellPrice" class="text-3xl font-black text-white tracking-tight mt-0.5">0 TL</p>
+          </div>
+          <span id="speedPill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500 text-black whitespace-nowrap">Hızlı Satılır</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10 text-xs">
+          <div class="bg-black/35 rounded-xl px-2.5 py-2">
+            <span class="text-zinc-400 block text-[10px]">Reel Piyasa</span>
+            <span id="adjustedMarketPrice" class="font-bold text-zinc-100">0 TL</span>
+          </div>
+          <div class="bg-black/35 rounded-xl px-2.5 py-2">
+            <span class="text-zinc-400 block text-[10px]">Avantaj</span>
+            <span id="savingsAmount" class="font-bold text-emerald-400">0 TL</span>
+          </div>
+          <div class="bg-black/35 rounded-xl px-2.5 py-2">
+            <span class="text-zinc-400 block text-[10px]">Satıcı Net</span>
+            <span id="sellerNet" class="font-bold text-white">0 TL</span>
+          </div>
+        </div>
+
+        <!-- 3 Kademe Hızlı Seçim -->
+        <div class="grid grid-cols-3 gap-1.5 mt-2.5">
+          <button type="button" data-tier="8" class="tier-btn bg-black/40 hover:bg-black/60 border border-white/10 rounded-xl p-2 text-left transition">
+            <span class="block text-[10px] text-zinc-400">Normal (%8)</span>
+            <span id="tierNormal" class="text-xs font-bold text-zinc-100">0 TL</span>
+          </button>
+          <button type="button" data-tier="15" class="tier-btn bg-black/40 hover:bg-black/60 border border-emerald-500/35 rounded-xl p-2 text-left transition">
+            <span class="block text-[10px] text-emerald-300">Hızlı (%15)</span>
+            <span id="tierFast" class="text-xs font-bold text-emerald-300">0 TL</span>
+          </button>
+          <button type="button" data-tier="22" class="tier-btn bg-black/40 hover:bg-black/60 border border-white/10 rounded-xl p-2 text-left transition">
+            <span class="block text-[10px] text-amber-300">Kelepir (%22)</span>
+            <span id="tierSteal" class="text-xs font-bold text-amber-300">0 TL</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hızlı Geçişler -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="goSearchBtn" class="py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="search" class="w-4 h-4 text-emerald-400"></i>
+          Emsal İlan Ara
+        </button>
+        <button type="button" id="goPostBtn" class="py-3 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-black flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          İlan &amp; Teklif Üret
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== SEKME 2: PİYASA ARAŞTIR & LİNKLER ===================== -->
+    <section id="tab-search" class="hidden space-y-3">
+      <!-- Gemini AI Canlı Piyasa Araştırması -->
+      <div class="rounded-2xl p-3.5 bg-gradient-to-br from-emerald-950/75 via-[#0c1411] to-black border border-emerald-500/40 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              Gemini AI Canlı Piyasa Araştırması
+            </h2>
+            <p class="text-[11px] text-zinc-400 mt-0.5">Google aramasıyla girdiğin özellikleri Türkiye piyasasında karşılaştırıp fiyat çıkarır ve kaynak linklerini listeler.</p>
+          </div>
+          <button type="button" id="aiSettingsQuickBtn" class="text-[10px] font-bold px-2 py-1 rounded-md bg-white/10 text-zinc-200 border border-white/15 shrink-0">
+            API Ayarı
+          </button>
+        </div>
+        <button type="button" id="aiResearchBtn"
+                class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="radar" class="w-4 h-4"></i>
+          <span>Yapay Zeka ile Piyasayı Tara &amp; Fiyat Bul</span>
+        </button>
+        <div id="aiResultBox" class="hidden rounded-xl bg-black/55 border border-white/10 p-3 space-y-2 text-xs">
+          <div id="aiLoading" class="hidden flex items-center gap-2 text-emerald-300 font-semibold">
+            <span class="w-3.5 h-3.5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></span>
+            <span>Türkiye piyasası taranıyor ve emsaller karşılaştırılıyor...</span>
+          </div>
+          <div id="aiError" class="hidden text-rose-300 text-[11px] leading-relaxed"></div>
+          <div id="aiContent" class="hidden space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2">
+                <span class="block text-[10px] text-zinc-400">Tahmini Piyasa</span>
+                <span id="aiFoundMarket" class="text-sm font-black text-white">-</span>
+              </div>
+              <div class="bg-emerald-500/20 border border-emerald-500/40 rounded-lg p-2">
+                <span class="block text-[10px] text-emerald-200">Önerilen Hemen Sat</span>
+                <span id="aiFoundFast" class="text-sm font-black text-emerald-300">-</span>
+              </div>
+            </div>
+            <p id="aiSummaryText" class="text-[11px] text-zinc-200 leading-relaxed whitespace-pre-wrap"></p>
+            <button type="button" id="applyAiPriceBtn" class="hidden w-full py-2 rounded-lg bg-emerald-500 text-black font-extrabold text-[11px]">
+              Bulunan Fiyatı Analize Aktar
+            </button>
+            <div id="aiSourcesWrap" class="hidden pt-1 border-t border-white/10 space-y-1">
+              <span class="block text-[10px] font-bold text-zinc-400 uppercase">Bulunan Kaynak Linkleri</span>
+              <div id="aiSourcesList" class="space-y-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pk-card rounded-2xl p-3.5 space-y-3">
+        <div>
+          <label for="searchQueryInput" class="pk-label">Otomatik Oluşturulan Arama Metni</label>
+          <div class="flex gap-2">
+            <input id="searchQueryInput" type="text" class="pk-input flex-1" placeholder="Ör: 2020 Volkswagen Passat dizel otomatik" />
+            <button type="button" id="refreshLinksBtn" class="px-3.5 rounded-xl bg-emerald-500 text-black font-bold text-xs shrink-0">
+              Yenile
+            </button>
+          </div>
+          <p class="text-[11px] text-zinc-400 mt-1.5">Girdiğin özelliklere göre doğrudan ilgili ilan sitelerinde filtrelenmiş arama açar.</p>
+        </div>
+
+        <div id="searchLinksList" class="grid grid-cols-1 gap-2"></div>
+      </div>
+
+      <!-- 3 Emsal Fiyat Ortalaması Aracı -->
+      <div class="pk-card rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-white flex items-center gap-1.5">
+            <i data-lucide="sigma" class="w-4 h-4 text-emerald-400"></i>
+            Emsal Fiyat Ortalaması Hesapla
+          </h2>
+          <span id="avgPreview" class="text-xs font-extrabold text-emerald-400">0 TL</span>
+        </div>
+        <p class="text-[11px] text-zinc-400">Açtığın linklerden gördüğün 2–4 emsal fiyatı yaz, ortalamasını otomatik temiz piyasa değerine aktaralım:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="p1" type="number" inputmode="numeric" min="0" placeholder="1. emsal fiyat (TL)" class="avg-input pk-input text-xs" />
+          <input id="p2" type="number" inputmode="numeric" min="0" placeholder="2. emsal fiyat (TL)" class="avg-input pk-input text-xs" />
+          <input id="p3" type="number" inputmode="numeric" min="0" placeholder="3. emsal fiyat (TL)" class="avg-input pk-input text-xs" />
+          <input id="p4" type="number" inputmode="numeric" min="0" placeholder="4. emsal fiyat (TL)" class="avg-input pk-input text-xs" />
+        </div>
+        <button type="button" id="applyAvgBtn" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs transition">
+          Ortalamayı Piyasa Değerine Aktar
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================== SEKME 3: İLAN & TEKLİF METNİ ===================== -->
+    <section id="tab-post" class="hidden space-y-3">
+      <div class="pk-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+            <i data-lucide="megaphone" class="w-4 h-4"></i>
+            Kanal Paylaşım Metni (A'dan Z'ye)
+          </h2>
+          <button type="button" id="copyChannelPostBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500 text-black hover:bg-emerald-400 transition">
+            Kopyala
+          </button>
+        </div>
+        <div>
+          <label for="sourceLinkInput" class="pk-label">Kaynak Link / Satıcı İletişim (İsteğe bağlı)</label>
+          <input id="sourceLinkInput" type="text" placeholder="Link veya numara bırakabilirsin" class="pk-input text-xs" />
+        </div>
+        <textarea id="channelPostBox" rows="11" readonly class="w-full rounded-xl bg-black/60 border border-white/10 p-3 text-xs text-zinc-100 leading-relaxed focus:outline-none"></textarea>
+      </div>
+
+      <div class="pk-card rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-white flex items-center gap-1.5">
+            <i data-lucide="send" class="w-4 h-4 text-emerald-400"></i>
+            Satıcıya Özel Fiyat Teklifi Mesajı
+          </h2>
+          <button type="button" id="copySellerMsgBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/15 text-white hover:bg-white/25 transition">
+            Kopyala
+          </button>
+        </div>
+        <textarea id="sellerMsgBox" rows="8" readonly class="w-full rounded-xl bg-black/60 border border-white/10 p-3 text-xs text-zinc-100 leading-relaxed focus:outline-none"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="saveDealBtn" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="bookmark-plus" class="w-4 h-4 text-emerald-400"></i>
+            Kayıtlara Ekle
+          </button>
+          <a id="openWhatsAppBtn" href="https://wa.me/905542177932" target="_blank" rel="noopener noreferrer"
+             class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-black flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            WhatsApp'ta Aç
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SEKME 4: KAYITLI ÇALIŞMALAR ===================== -->
+    <section id="tab-saved" class="hidden space-y-3">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-xs font-bold text-zinc-300">Kaydedilen Fiyat Çalışmaları</h2>
+        <button type="button" id="clearAllSavedBtn" class="text-[11px] text-rose-400 hover:text-rose-300 hidden">Tümünü Sil</button>
+      </div>
+      <div id="savedList" class="space-y-2.5"></div>
+    </section>
+
+  </div>
+
+  <!-- Gemini API Anahtarı Modalı -->
+  <div id="apiModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm pk-card rounded-2xl p-4 space-y-3 border border-emerald-500/40">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+          <i data-lucide="key-round" class="w-4 h-4 text-emerald-400"></i>
+          Ücretsiz Gemini API Anahtarı
+        </h3>
+        <button type="button" id="closeApiModalBtn" class="text-zinc-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[11px] text-zinc-300 leading-relaxed">
+        Canlı piyasa taraması için Google AI Studio’dan ücretsiz bir API anahtarı alıp buraya yapıştır. Anahtar sadece <strong>kendi telefonunun tarayıcısında</strong> saklanır, kimseyle paylaşılmaz.
+      </p>
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:underline">
+        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        Ücretsiz API Anahtarı Al (Google AI Studio)
+      </a>
+      <div>
+        <label for="apiKeyInput" class="pk-label">Gemini API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="AQ... veya API anahtarını yapıştır" class="pk-input font-mono text-xs" />
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="clearApiKeyBtn" class="px-3 py-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/25 text-xs font-bold">
+          Sil
+        </button>
+        <button type="button" id="saveApiKeyBtn" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-extrabold">
+          Kaydet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-emerald-500 text-black text-xs font-extrabold px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50 whitespace-nowrap">
+    Kopyalandı!
+  </div>
+
+  <script>
+    const CHANNEL_CONTACT = '0554 217 79 32';
+    const STORAGE_KEY = 'piyasa_kirici_az_saved_v2';
+
+    const CATEGORIES = [
+      {
+        id: 'car', label: 'Araç / Oto', defaultDiscount: 12, defaultFee: 2500, defaultPrice: 950000,
+        sites: ['sahibinden', 'arabam', 'letgo', 'facebook', 'google'],
+        fields: [
+          { key: 'brand', label: 'Marka', type: 'text', placeholder: 'Ör: Volkswagen', half: true },
+          { key: 'model', label: 'Model / Paket', type: 'text', placeholder: 'Ör: Passat 1.6 TDI', half: true },
+          { key: 'year', label: 'Model Yılı', type: 'number', placeholder: '2020', half: true },
+          { key: 'km', label: 'Kilometre', type: 'number', placeholder: '145000', half: true },
+          { key: 'fuel', label: 'Yakıt', type: 'select', options: ['Benzin', 'Dizel', 'Benzin + LPG', 'Hibrit', 'Elektrik'], half: true },
+          { key: 'gear', label: 'Vites', type: 'select', options: ['Otomatik', 'Yarı Otomatik', 'Manuel'], half: true },
+          { key: 'body', label: 'Kasa / Renk', type: 'text', placeholder: 'Sedan / Beyaz', half: true },
+          { key: 'city', label: 'Şehir', type: 'text', placeholder: 'Hakkâri', half: true },
+          { key: 'paintCount', label: 'Boyalı Parça Sayısı', type: 'number', placeholder: '0', half: true },
+          { key: 'replacedCount', label: 'Değişen Parça Sayısı', type: 'number', placeholder: '0', half: true },
+          { key: 'tramer', label: 'Tramer / Hasar Kaydı (TL)', type: 'number', placeholder: '0', half: true },
+          { key: 'heavyDamage', label: 'Ağır Hasar / Pert', type: 'select', options: ['Hayır', 'Evet (Ağır Hasarlı)'], half: true },
+          { key: 'expert', label: 'Ekspertiz Raporu', type: 'select', options: ['Var (Güncel)', 'Yok / Yapılacak'], half: true },
+          { key: 'inspection', label: 'Muayene Durumu', type: 'text', placeholder: 'Ör: 2027 Mart’a kadar', half: true },
+          { key: 'extra', label: 'Ekstra Not / Donanım', type: 'text', placeholder: 'Sunroof, kış lastiği, yedek anahtar vb.' }
+        ]
+      },
+      {
+        id: 'pc', label: 'Bilgisayar', defaultDiscount: 15, defaultFee: 1000, defaultPrice: 40000,
+        sites: ['akakce', 'cimri', 'sahibinden', 'letgo', 'facebook', 'dolap', 'trendyol', 'google'],
+        fields: [
+          { key: 'pcType', label: 'Tür', type: 'select', options: ['Masaüstü PC', 'Laptop / Notebook', 'Hazır Oyuncu Sistemi', 'Mini PC / All-in-One'], half: true },
+          { key: 'brand', label: 'Marka / Model', type: 'text', placeholder: 'Ör: Asus TUF / Toplama', half: true },
+          { key: 'cpu', label: 'İşlemci (CPU)', type: 'text', placeholder: 'Ör: i5-13400F / R5 5600', half: true },
+          { key: 'gpu', label: 'Ekran Kartı (GPU)', type: 'text', placeholder: 'Ör: RTX 4060 8 GB', half: true },
+          { key: 'ram', label: 'RAM', type: 'select', options: ['8 GB', '16 GB', '32 GB', '64 GB+'], half: true },
+          { key: 'storage', label: 'SSD / Depolama', type: 'text', placeholder: 'Ör: 1 TB NVMe SSD', half: true },
+          { key: 'screen', label: 'Ekran (Laptop / Monitör)', type: 'text', placeholder: 'Ör: 27" 165Hz', half: true },
+          { key: 'monitor', label: 'Monitör Dahil mi?', type: 'select', options: ['Hayır', 'Evet (Standart)', 'Evet (Oyuncu / 144Hz+)'], half: true },
+          { key: 'peripherals', label: 'Ekipman Seti', type: 'select', options: ['Yok', 'Klavye + Mouse', 'Tam Set (Klavye+Mouse+Kulaklık)'], half: true },
+          { key: 'warranty', label: 'Kutu / Fatura / Garanti', type: 'select', options: ['Tam (Garantili)', 'Kutu-Fatura Var (Garanti Bitti)', 'Sadece Cihaz'], half: true },
+          { key: 'condition', label: 'Genel Durum', type: 'select', options: ['Sıfır Ayarında', 'Temiz / Sorunsuz', 'Kozmetik İzli', 'Tamirli / Kusurlu'], half: true },
+          { key: 'city', label: 'Şehir', type: 'text', placeholder: 'Hakkâri', half: true },
+          { key: 'extra', label: 'Ekstra Not', type: 'text', placeholder: 'Termal macun yeni, pil sağlığı vb.' }
+        ]
+      },
+      {
+        id: 'house', label: 'Ev / Konut', defaultDiscount: 14, defaultFee: 5000, defaultPrice: 3000000,
+        sites: ['sahibinden', 'hepsiemlak', 'emlakjet', 'facebook', 'google'],
+        fields: [
+          { key: 'city', label: 'İl', type: 'text', placeholder: 'Ör: Hakkâri', half: true },
+          { key: 'district', label: 'İlçe / Mahalle', type: 'text', placeholder: 'Ör: Merkez / Bulak Mah.', half: true },
+          { key: 'rooms', label: 'Oda Sayısı', type: 'select', options: ['1+0 / Stüdyo', '1+1', '2+1', '3+1', '4+1', '5+1 ve üzeri'], half: true },
+          { key: 'houseType', label: 'Konut Tipi', type: 'select', options: ['Daire', 'Müstakil Ev', 'Villa', 'Dubleks'], half: true },
+          { key: 'netSqm', label: 'Net m²', type: 'number', placeholder: '125', half: true },
+          { key: 'grossSqm', label: 'Brüt m²', type: 'number', placeholder: '145', half: true },
+          { key: 'age', label: 'Bina Yaşı', type: 'number', placeholder: '5', half: true },
+          { key: 'floor', label: 'Kat / Toplam Kat', type: 'text', placeholder: 'Ör: 3 / 5', half: true },
+          { key: 'elevator', label: 'Asansör', type: 'select', options: ['Var', 'Yok'], half: true },
+          { key: 'heating', label: 'Isıtma Sistemi', type: 'select', options: ['Doğalgaz (Kombi)', 'Merkezi Sistem', 'Yerden Isıtma', 'Klima', 'Soba'], half: true },
+          { key: 'parking', label: 'Otopark / Site İçi', type: 'select', options: ['Site İçi + Otopark', 'Açık Otopark', 'Kapalı Otopark', 'Yok'], half: true },
+          { key: 'credit', label: 'Tapu / Kredi', type: 'select', options: ['Kat Mülkiyetli (Krediye Uygun)', 'Kat İrtifaklı', 'Hisseli / Krediye Uygun Değil'], half: true },
+          { key: 'balcony', label: 'Balkon / Eşya', type: 'select', options: ['Balkonlu / Boş', 'Balkonlu / Eşyalı', 'Balkonsuz / Boş'], half: true },
+          { key: 'facade', label: 'Cephe', type: 'text', placeholder: 'Güney - Doğu', half: true },
+          { key: 'extra', label: 'Ekstra Not', type: 'text', placeholder: 'Masrafsız, okul/çarşı yakını, kiracılı vb.' }
+        ]
+      },
+      {
+        id: 'land', label: 'Arsa / Tarla', defaultDiscount: 18, defaultFee: 3000, defaultPrice: 1200000,
+        sites: ['sahibinden', 'hepsiemlak', 'emlakjet', 'facebook', 'google'],
+        fields: [
+          { key: 'city', label: 'İl', type: 'text', placeholder: 'Hakkâri', half: true },
+          { key: 'district', label: 'İlçe / Köy / Mevkii', type: 'text', placeholder: 'Merkez / ...', half: true },
+          { key: 'landType', label: 'Tür', type: 'select', options: ['Konut İmarlı Arsa', 'Ticari Arsa', 'Tarla', 'Bahçe / Bağ', 'İş Yeri / Dükkan'], half: true },
+          { key: 'sqm', label: 'Alan (m²)', type: 'number', placeholder: '500', half: true },
+          { key: 'deed', label: 'Tapu Durumu', type: 'select', options: ['Müstakil Tek Tapu', 'Hisseli Tapu', 'Zilyetlik / Tahsis'], half: true },
+          { key: 'road', label: 'Yola Cephe', type: 'select', options: ['Asfalt / Ana Yol', 'Kadastral Yol Var', 'Yolu Yok'], half: true },
+          { key: 'infra', label: 'Altyapı (Elektrik/Su)', type: 'select', options: ['Elektrik + Su + Doğalgaz', 'Elektrik + Su Var', 'Altyapı Yok'], half: true },
+          { key: 'zoning', label: 'İmar / KAKS Notu', type: 'text', placeholder: 'Ör: 4 kat imarlı', half: true },
+          { key: 'extra', label: 'Ekstra Not', type: 'text', placeholder: 'Yatırıma uygun, düz zemin, takas olur vb.' }
+        ]
+      },
+      {
+        id: 'phone', label: 'Telefon / Tablet', defaultDiscount: 15, defaultFee: 750, defaultPrice: 45000,
+        sites: ['akakce', 'cimri', 'sahibinden', 'letgo', 'dolap', 'trendyol', 'google'],
+        fields: [
+          { key: 'brand', label: 'Marka / Model', type: 'text', placeholder: 'Ör: iPhone 15 Pro / S24 Ultra', half: true },
+          { key: 'storage', label: 'Hafıza / RAM', type: 'select', options: ['64 GB', '128 GB', '256 GB', '512 GB', '1 TB'], half: true },
+          { key: 'battery', label: 'Pil Sağlığı (%)', type: 'number', placeholder: '92', half: true },
+          { key: 'registry', label: 'Kayıt Durumu', type: 'select', options: ['Türkiye Garantili / Kayıtlı', 'Yurtdışı (Kayıtsız)', 'Yurtdışı (Kayıtlı)'], half: true },
+          { key: 'color', label: 'Renk', type: 'text', placeholder: 'Siyah / Doğal Titanyum', half: true },
+          { key: 'warranty', label: 'Kutu / Fatura / Garanti', type: 'select', options: ['Tam (Garantili)', 'Kutu-Fatura Var (Garanti Bitti)', 'Sadece Cihaz'], half: true },
+          { key: 'parts', label: 'Değişen / Tamir', type: 'select', options: ['Değişensiz / Hatasız', 'Pil Değişti', 'Ekran / Arka Cam Değişti', 'FaceID / Arızalı'], half: true },
+          { key: 'city', label: 'Şehir', type: 'text', placeholder: 'Hakkâri', half: true },
+          { key: 'extra', label: 'Ekstra Not', type: 'text', placeholder: 'Kılıf, adaptör, ekran koruyucu hediye vb.' }
+        ]
+      },
+      {
+        id: 'console', label: 'PlayStation / Konsol', defaultDiscount: 15, defaultFee: 750, defaultPrice: 30000,
+        sites: ['akakce', 'cimri', 'sahibinden', 'letgo', 'dolap', 'trendyol', 'google'],
+        fields: [
+          { key: 'model', label: 'Konsol Modeli', type: 'select', options: ['PS5 Slim Digital', 'PS5 Slim CD’li', 'PS5 Pro', 'PS5 Standart', 'PS4 Pro / Slim', 'Xbox Series X', 'Xbox Series S', 'Nintendo Switch OLED'], half: true },
+          { key: 'storage', label: 'Hafıza', type: 'text', placeholder: '825 GB / 1 TB / 2 TB', half: true },
+          { key: 'controllers', label: 'Kol (DualSense) Sayısı', type: 'select', options: ['1 Kol', '2 Kol', '3+ Kol'], half: true },
+          { key: 'games', label: 'Oyun / Hesap', type: 'text', placeholder: 'Ör: 3 CD oyun + FIFA', half: true },
+          { key: 'dock', label: 'Şarj İstasyonu / Ekstra', type: 'select', options: ['Yok', 'Şarj İstasyonu Var', 'Kulaklık / VR / Direksiyon'], half: true },
+          { key: 'warranty', label: 'Garanti Tipi', type: 'select', options: ['Bilkom / TR Garantili', 'İthalatçı Garantili', 'Garanti Bitti'], half: true },
+          { key: 'condition', label: 'Durum', type: 'select', options: ['Sıfır Ayarında', 'Temiz / Kutulu', 'Kullanım İzli', 'Arızalı'], half: true },
+          { key: 'city', label: 'Şehir', type: 'text', placeholder: 'Hakkâri', half: true },
+          { key: 'extra', label: 'Ekstra Not', type: 'text', placeholder: 'Sadece evde kullanıldı, drift yok vb.' }
+        ]
+      },
+      {
+        id: 'appliance', label: 'Beyaz Eşya / TV', defaultDiscount: 18, defaultFee: 750, defaultPrice: 20000,
+        sites: ['akakce', 'cimri', 'sahibinden', 'letgo', 'trendyol', 'hepsiburada', 'google'],
+        fields: [
+          { key: 'type', label: 'Ürün Türü', type: 'select', options: ['Televizyon', 'Buzdolabı', 'Çamaşır Makinesi', 'Kurutma Makinesi', 'Bulaşık Makinesi', 'Robot Süpürge', 'Dikey Süpürge', 'Klima'], half: true },
+          { key: 'brand', label: 'Marka / Model', type: 'text', placeholder: 'Ör: Bosch / Roborock / TCL', half: true },
+          { key: 'spec', label: 'Ekran / Kapasite', type: 'text', placeholder: 'Ör: 65 inç / 9 kg / 18.000 BTU', half: true },
+          { key: 'age', label: 'Kullanım Süresi', type: 'text', placeholder: 'Ör: 6 aylık', half: true },
+          { key: 'warranty', label: 'Garanti / Fatura', type: 'select', options: ['Devam Ediyor', 'Bitti / Fatura Var', 'Yok'], half: true },
+          { key: 'condition', label: 'Durum', type: 'select', options: ['Sıfır Kapalı Kutu', 'Az Kullanılmış', 'Sorunsuz Çalışıyor', 'Bakım / Tamir Gerekli'], half: true },
+          { key: 'city', label: 'Şehir', type: 'text', placeholder: 'Hakkâri', half: true },
+          { key: 'extra', label: 'Ekstra Not', type: 'text', placeholder: 'Taşınma nedeniyle acil, çizik yok vb.' }
+        ]
+      },
+      {
+        id: 'other', label: 'Diğer Her Şey', defaultDiscount: 20, defaultFee: 500, defaultPrice: 15000,
+        sites: ['sahibinden', 'letgo', 'dolap', 'facebook', 'akakce', 'google'],
+        fields: [
+          { key: 'title', label: 'Ürün Adı / Başlık', type: 'text', placeholder: 'Ör: Elektrikli Scooter / Mobilya / Saat', half: false },
+          { key: 'brand', label: 'Marka / Model', type: 'text', placeholder: 'Ör: Xiaomi / Bellona', half: true },
+          { key: 'city', label: 'Şehir', type: 'text', placeholder: 'Hakkâri', half: true },
+          { key: 'warranty', label: 'Kutu / Fatura / Garanti', type: 'select', options: ['Tam (Garantili)', 'Kutu-Fatura Var', 'Yok'], half: true },
+          { key: 'condition', label: 'Durum', type: 'select', options: ['Sıfır', 'Temiz / Az Kullanılmış', 'Kullanım İzli', 'Kusurlu'], half: true },
+          { key: 'extra', label: 'Özellikler / Açıklama', type: 'text', placeholder: 'Tüm detayları buraya yaz' }
+        ]
+      }
+    ];
+
+    const SITE_META = {
+      sahibinden: { name: 'Sahibinden', desc: 'Türkiye geneli ikinci el, araç, ev ve arsa piyasası', color: 'text-amber-300', build: q => `https://www.sahibinden.com/kelime-ile-arama?query_text=${encodeURIComponent(q)}` },
+      arabam: { name: 'Arabam.com', desc: 'Güncel araç ilanları ve emsal fiyatlar', color: 'text-rose-300', build: q => `https://www.arabam.com/ikinci-el?searchText=${encodeURIComponent(q)}` },
+      hepsiemlak: { name: 'Hepsiemlak', desc: 'Satılık daire, ev, arsa ve tarla', color: 'text-orange-300', build: q => `https://www.hepsiemlak.com/ara?kelime=${encodeURIComponent(q)}` },
+      emlakjet: { name: 'Emlakjet', desc: 'Bölgesel konut ve arsa karşılaştırma', color: 'text-emerald-300', build: q => `https://www.emlakjet.com/arama/?q=${encodeURIComponent(q)}` },
+      letgo: { name: 'Letgo', desc: 'Yakındaki acil satılık ikinci el ilanlar', color: 'text-pink-300', build: q => `https://www.letgo.com/arama?searchText=${encodeURIComponent(q)}` },
+      facebook: { name: 'Facebook Marketplace', desc: 'Yerel kullanıcı ilanları ve acil satışlar', color: 'text-blue-300', build: q => `https://www.facebook.com/marketplace/search/?query=${encodeURIComponent(q)}` },
+      akakce: { name: 'Akakçe', desc: 'En ucuz sıfır fiyat ve düşüş takibi', color: 'text-sky-300', build: q => `https://www.akakce.com/arama/?q=${encodeURIComponent(q)}` },
+      cimri: { name: 'Cimri', desc: 'Güncel mağaza fiyat karşılaştırması', color: 'text-cyan-300', build: q => `https://www.cimri.com/arama?q=${encodeURIComponent(q)}` },
+      dolap: { name: 'Dolap', desc: 'İkinci el elektronik ve marka ürünler', color: 'text-lime-300', build: q => `https://dolap.com/ara?q=${encodeURIComponent(q)}` },
+      hepsiburada: { name: 'Hepsiburada', desc: 'Güncel sıfır piyasa fiyatı', color: 'text-orange-300', build: q => `https://www.hepsiburada.com/ara?q=${encodeURIComponent(q)}` },
+      trendyol: { name: 'Trendyol', desc: 'Güncel kampanya ve mağaza fiyatı', color: 'text-orange-400', build: q => `https://www.trendyol.com/sr?q=${encodeURIComponent(q)}` },
+      google: { name: 'Google’da Araştır', desc: 'Tüm sitelerde geniş fiyat taraması', color: 'text-zinc-200', build: q => `https://www.google.com/search?q=${encodeURIComponent(q + ' satılık fiyat')}` }
+    };
+
+    const state = {
+      activeTab: 'calc',
+      category: 'car',
+      specs: {},
+      baseMarketPrice: 950000,
+      listingFee: 2500,
+      discount: 12,
+      sourceLink: '',
+      saved: []
+    };
+
+    function getCat() {
+      return CATEGORIES.find(c => c.id === state.category) || CATEGORIES[0];
+    }
+
+    function fmtTL(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return '0 TL';
+      return Math.round(n).toLocaleString('tr-TR') + ' TL';
+    }
+
+    function roundSmart(val) {
+      if (val >= 1000000) return Math.round(val / 5000) * 5000;
+      if (val >= 100000) return Math.round(val / 1000) * 1000;
+      if (val >= 10000) return Math.round(val / 500) * 500;
+      if (val >= 1000) return Math.round(val / 50) * 50;
+      return Math.round(val);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state.saved = JSON.parse(raw) || [];
+      } catch (e) {
+        state.saved = [];
+      }
+    }
+
+    function persistSaved() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.saved)); } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(window.__pkToast);
+      window.__pkToast = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 1700);
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(okMsg); } catch (e) { showToast('Seçip kopyalayabilirsin'); }
+      document.body.removeChild(ta);
+    }
+
+    // Kategoriye göre akıllı fiyat düzeltmesi (ekspertiz/donanım etkisi)
+    function computeSpecAdjustments() {
+      const s = state.specs;
+      const items = [];
+      let pct = 0;
+
+      if (state.category === 'car') {
+        const km = Number(s.km) || 0;
+        if (km >= 250000) { pct -= 10; items.push({ label: 'Çok yüksek KM (250k+)', val: '-%10', bad: true }); }
+        else if (km >= 180000) { pct -= 6; items.push({ label: 'Yüksek KM (180k+)', val: '-%6', bad: true }); }
+        else if (km > 0 && km < 60000) { pct += 4; items.push({ label: 'Düşük KM avantajı', val: '+%4', bad: false }); }
+
+        const paint = Number(s.paintCount) || 0;
+        if (paint > 0) { const p = Math.min(12, paint * 1.5); pct -= p; items.push({ label: `${paint} parça boyalı`, val: `-%${p}`, bad: true }); }
+
+        const rep = Number(s.replacedCount) || 0;
+        if (rep > 0) { const p = Math.min(18, rep * 3.5); pct -= p; items.push({ label: `${rep} parça değişen`, val: `-%${p}`, bad: true }); }
+
+        const tramer = Number(s.tramer) || 0;
+        if (tramer >= 100000) { pct -= 8; items.push({ label: `Yüksek tramer (${fmtTL(tramer)})`, val: '-%8', bad: true }); }
+        else if (tramer >= 30000) { pct -= 4; items.push({ label: `Tramer kaydı (${fmtTL(tramer)})`, val: '-%4', bad: true }); }
+
+        if (s.heavyDamage === 'Evet (Ağır Hasarlı)') { pct -= 18; items.push({ label: 'Ağır hasar / pert kaydı', val: '-%18', bad: true }); }
+        if (s.expert === 'Var (Güncel)') { pct += 1; items.push({ label: 'Güncel ekspertiz raporu (güven)', val: '+%1', bad: false }); }
+      }
+
+      if (state.category === 'pc') {
+        if (s.monitor === 'Evet (Oyuncu / 144Hz+)') { pct += 10; items.push({ label: 'Oyuncu monitörü dahil', val: '+%10', bad: false }); }
+        else if (s.monitor === 'Evet (Standart)') { pct += 5; items.push({ label: 'Standart monitör dahil', val: '+%5', bad: false }); }
+        if (s.peripherals === 'Tam Set (Klavye+Mouse+Kulaklık)') { pct += 4; items.push({ label: 'Tam ekipman seti', val: '+%4', bad: false }); }
+        else if (s.peripherals === 'Klavye + Mouse') { pct += 2; items.push({ label: 'Klavye + mouse dahil', val: '+%2', bad: false }); }
+        if (s.warranty === 'Tam (Garantili)') { pct += 4; items.push({ label: 'Kutu + fatura + garanti tam', val: '+%4', bad: false }); }
+        else if (s.warranty === 'Sadece Cihaz') { pct -= 5; items.push({ label: 'Kutu ve fatura yok', val: '-%5', bad: true }); }
+        if (s.condition === 'Tamirli / Kusurlu') { pct -= 15; items.push({ label: 'Tamirli / kusurlu ürün', val: '-%15', bad: true }); }
+        else if (s.condition === 'Kozmetik İzli') { pct -= 5; items.push({ label: 'Kozmetik kullanım izi', val: '-%5', bad: true }); }
+      }
+
+      if (state.category === 'house') {
+        const age = Number(s.age) || 0;
+        if (age >= 25) { pct -= 10; items.push({ label: 'Eski bina (25+ yıl)', val: '-%10', bad: true }); }
+        else if (age >= 15) { pct -= 5; items.push({ label: '15+ yıllık bina', val: '-%5', bad: true }); }
+        else if (s.age !== '' && s.age !== undefined && age <= 3) { pct += 4; items.push({ label: 'Sıfır / yeni bina (0–3 yıl)', val: '+%4', bad: false }); }
+        if (s.elevator === 'Yok') { pct -= 5; items.push({ label: 'Asansör yok', val: '-%5', bad: true }); }
+        if (s.heating === 'Soba') { pct -= 8; items.push({ label: 'Doğalgaz yok (Sobalı)', val: '-%8', bad: true }); }
+        else if (s.heating === 'Yerden Isıtma') { pct += 3; items.push({ label: 'Yerden ısıtma avantajı', val: '+%3', bad: false }); }
+        if (s.parking === 'Site İçi + Otopark') { pct += 4; items.push({ label: 'Site içi ve otopark', val: '+%4', bad: false }); }
+        if (s.credit === 'Hisseli / Krediye Uygun Değil') { pct -= 10; items.push({ label: 'Hisseli / krediye uygun değil', val: '-%10', bad: true }); }
+      }
+
+      if (state.category === 'land') {
+        if (s.deed === 'Hisseli Tapu') { pct -= 12; items.push({ label: 'Hisseli tapu', val: '-%12', bad: true }); }
+        else if (s.deed === 'Zilyetlik / Tahsis') { pct -= 20; items.push({ label: 'Müstakil tapu yok', val: '-%20', bad: true }); }
+        if (s.road === 'Yolu Yok') { pct -= 10; items.push({ label: 'Yol bağlantısı yok', val: '-%10', bad: true }); }
+        if (s.infra === 'Elektrik + Su + Doğalgaz') { pct += 5; items.push({ label: 'Tam altyapı mevcut', val: '+%5', bad: false }); }
+      }
+
+      if (state.category === 'phone') {
+        const bat = Number(s.battery) || 0;
+        if (bat > 0 && bat < 80) { pct -= 8; items.push({ label: `Düşük pil sağlığı (%${bat})`, val: '-%8', bad: true }); }
+        else if (bat > 0 && bat < 86) { pct -= 4; items.push({ label: `Orta pil sağlığı (%${bat})`, val: '-%4', bad: true }); }
+        if (s.registry === 'Yurtdışı (Kayıtsız)') { pct -= 28; items.push({ label: 'Yurtdışı kayıtsız cihaz', val: '-%28', bad: true }); }
+        if (s.parts === 'Ekran / Arka Cam Değişti') { pct -= 10; items.push({ label: 'Ekran / arka cam değişen', val: '-%10', bad: true }); }
+        else if (s.parts === 'FaceID / Arızalı') { pct -= 20; items.push({ label: 'FaceID / donanım arızası', val: '-%20', bad: true }); }
+        else if (s.parts === 'Pil Değişti') { pct -= 3; items.push({ label: 'Pil değişimi yapılmış', val: '-%3', bad: true }); }
+        if (s.warranty === 'Tam (Garantili)') { pct += 3; items.push({ label: 'TR garantili + kutu/fatura', val: '+%3', bad: false }); }
+      }
+
+      if (state.category === 'console') {
+        if (s.controllers === '2 Kol') { pct += 7; items.push({ label: '2. kol dahil', val: '+%7', bad: false }); }
+        else if (s.controllers === '3+ Kol') { pct += 12; items.push({ label: '3+ kol dahil', val: '+%12', bad: false }); }
+        if (s.dock === 'Şarj İstasyonu Var') { pct += 3; items.push({ label: 'Şarj istasyonu dahil', val: '+%3', bad: false }); }
+        else if (s.dock === 'Kulaklık / VR / Direksiyon') { pct += 12; items.push({ label: 'Ekstra aksesuar seti', val: '+%12', bad: false }); }
+        if (s.warranty === 'Bilkom / TR Garantili') { pct += 4; items.push({ label: 'TR / Bilkom garantili', val: '+%4', bad: false }); }
+        if (s.condition === 'Arızalı') { pct -= 22; items.push({ label: 'Arızalı cihaz', val: '-%22', bad: true }); }
+      }
+
+      if (state.category === 'appliance' || state.category === 'other') {
+        if (s.condition === 'Bakım / Tamir Gerekli' || s.condition === 'Kusurlu') { pct -= 16; items.push({ label: 'Kusurlu / bakım gerekli', val: '-%16', bad: true }); }
+        if (s.warranty === 'Devam Ediyor' || s.warranty === 'Tam (Garantili)') { pct += 4; items.push({ label: 'Garantili ürün', val: '+%4', bad: false }); }
+      }
+
+      // Aşırı düşüşü sınırla
+      pct = Math.max(-55, Math.min(35, pct));
+      return { pct, items };
+    }
+
+    function calcResults() {
+      const base = Math.max(0, Number(state.baseMarketPrice) || 0);
+      const fee = Math.max(0, Number(state.listingFee) || 0);
+      const disc = Math.max(0, Math.min(80, Number(state.discount) || 0));
+      const adj = computeSpecAdjustments();
+      const adjustedMarket = base > 0 ? roundSmart(base * (1 + adj.pct / 100)) : 0;
+      const fastSell = adjustedMarket > 0 ? roundSmart(adjustedMarket * (1 - disc / 100)) : 0;
+      const savings = Math.max(0, adjustedMarket - fastSell);
+      const sellerNet = Math.max(0, fastSell - fee);
+      const tierNormal = adjustedMarket > 0 ? roundSmart(adjustedMarket * 0.92) : 0;
+      const tierFast = adjustedMarket > 0 ? roundSmart(adjustedMarket * 0.85) : 0;
+      const tierSteal = adjustedMarket > 0 ? roundSmart(adjustedMarket * 0.78) : 0;
+      return { base, fee, disc, adj, adjustedMarket, fastSell, savings, sellerNet, tierNormal, tierFast, tierSteal };
+    }
+
+    function buildTitle() {
+      const s = state.specs;
+      const parts = [];
+      if (state.category === 'car') {
+        if (s.year) parts.push(s.year);
+        if (s.brand) parts.push(s.brand);
+        if (s.model) parts.push(s.model);
+      } else if (state.category === 'pc') {
+        if (s.brand) parts.push(s.brand);
+        if (s.pcType) parts.push(s.pcType);
+        if (s.gpu) parts.push(s.gpu);
+        else if (s.cpu) parts.push(s.cpu);
+      } else if (state.category === 'house') {
+        if (s.district || s.city) parts.push([s.city, s.district].filter(Boolean).join(' '));
+        if (s.rooms) parts.push(s.rooms);
+        if (s.houseType) parts.push(s.houseType);
+      } else if (state.category === 'land') {
+        if (s.city) parts.push(s.city);
+        if (s.sqm) parts.push(`${s.sqm} m²`);
+        if (s.landType) parts.push(s.landType);
+      } else if (state.category === 'phone') {
+        if (s.brand) parts.push(s.brand);
+        if (s.storage) parts.push(s.storage);
+      } else if (state.category === 'console') {
+        if (s.model) parts.push(s.model);
+        if (s.storage) parts.push(s.storage);
+      } else if (state.category === 'appliance') {
+        if (s.brand) parts.push(s.brand);
+        if (s.type) parts.push(s.type);
+      } else {
+        if (s.title) parts.push(s.title);
+        else if (s.brand) parts.push(s.brand);
+      }
+      return parts.join(' ').trim() || getCat().label;
+    }
+
+    function buildSearchQuery() {
+      const s = state.specs;
+      const q = [];
+      if (state.category === 'car') {
+        if (s.year) q.push(s.year);
+        if (s.brand) q.push(s.brand);
+        if (s.model) q.push(s.model);
+        if (s.fuel) q.push(s.fuel);
+        if (s.gear) q.push(s.gear);
+      } else if (state.category === 'pc') {
+        if (s.brand) q.push(s.brand);
+        if (s.cpu) q.push(s.cpu);
+        if (s.gpu) q.push(s.gpu);
+        if (s.ram) q.push(s.ram);
+      } else if (state.category === 'house') {
+        if (s.city) q.push(s.city);
+        if (s.district) q.push(s.district);
+        if (s.rooms) q.push(s.rooms);
+        q.push('satılık');
+      } else if (state.category === 'land') {
+        if (s.city) q.push(s.city);
+        if (s.district) q.push(s.district);
+        if (s.landType) q.push(s.landType);
+        q.push('satılık');
+      } else if (state.category === 'phone') {
+        if (s.brand) q.push(s.brand);
+        if (s.storage) q.push(s.storage);
+      } else if (state.category === 'console') {
+        if (s.model) q.push(s.model);
+        if (s.storage) q.push(s.storage);
+      } else if (state.category === 'appliance') {
+        if (s.brand) q.push(s.brand);
+        if (s.type) q.push(s.type);
+        if (s.spec) q.push(s.spec);
+      } else {
+        if (s.title) q.push(s.title);
+        if (s.brand) q.push(s.brand);
+      }
+      return q.join(' ').trim() || getCat().label;
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById('categoryChips');
+      wrap.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" data-cat="${cat.id}"
+          class="cat-chip px-3 py-1.5 rounded-full text-xs border whitespace-nowrap transition ${cat.id === state.category ? 'cat-active' : 'bg-black/40 border-white/10 text-zinc-300 hover:border-emerald-500/40'}">
+          ${cat.label}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = CATEGORIES.find(c => c.id === btn.dataset.cat);
+          if (!cat) return;
+          state.category = cat.id;
+          state.specs = {};
+          state.discount = cat.defaultDiscount;
+          state.listingFee = cat.defaultFee;
+          state.baseMarketPrice = cat.defaultPrice;
+          document.getElementById('baseMarketPrice').value = state.baseMarketPrice;
+          document.getElementById('listingFee').value = state.listingFee;
+          document.getElementById('discountSlider').value = state.discount;
+          renderCategories();
+          renderDynamicForm();
+          updateCalculationsAndOutputs();
+        });
+      });
+    }
+
+    function renderDynamicForm() {
+      const cat = getCat();
+      document.getElementById('formHeading').textContent = `${cat.label} — A'dan Z'ye Özellikler`;
+      const container = document.getElementById('dynamicForm');
+
+      let html = '<div class="grid grid-cols-2 gap-2.5">';
+      cat.fields.forEach(f => {
+        const span = f.half === false ? 'col-span-2' : 'col-span-1';
+        const val = state.specs[f.key] ?? '';
+        if (f.type === 'select') {
+          if (state.specs[f.key] === undefined) state.specs[f.key] = f.options[0];
+          const selectedVal = state.specs[f.key];
+          html += `
+            <div class="${span}">
+              <label for="spec_${f.key}" class="pk-label">${f.label}</label>
+              <select id="spec_${f.key}" data-spec-key="${f.key}" class="spec-field pk-input">
+                ${f.options.map(opt => `<option value="${escapeHtml(opt)}" ${opt === selectedVal ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="${span}">
+              <label for="spec_${f.key}" class="pk-label">${f.label}</label>
+              <input id="spec_${f.key}" data-spec-key="${f.key}" type="${f.type === 'number' ? 'number' : 'text'}"
+                     ${f.type === 'number' ? 'inputmode="numeric" min="0"' : ''}
+                     value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder || '')}" class="spec-field pk-input" />
+            </div>
+          `;
+        }
+      });
+      html += '</div>';
+      container.innerHTML = html;
+
+      container.querySelectorAll('.spec-field').forEach(el => {
+        el.addEventListener('input', e => {
+          state.specs[e.target.dataset.specKey] = e.target.value;
+          updateCalculationsAndOutputs();
+        });
+        el.addEventListener('change', e => {
+          state.specs[e.target.dataset.specKey] = e.target.value;
+          updateCalculationsAndOutputs();
+        });
+      });
+    }
+
+    function updateCalculationsAndOutputs() {
+      const { disc, adj, adjustedMarket, fastSell, savings, sellerNet, tierNormal, tierFast, tierSteal } = calcResults();
+      document.getElementById('discountBadge').textContent = `%${disc}`;
+      document.getElementById('adjustedMarketPrice').textContent = fmtTL(adjustedMarket);
+      document.getElementById('fastSellPrice').textContent = fmtTL(fastSell);
+      document.getElementById('savingsAmount').textContent = fmtTL(savings);
+      document.getElementById('sellerNet').textContent = fmtTL(sellerNet);
+      document.getElementById('tierNormal').textContent = fmtTL(tierNormal);
+      document.getElementById('tierFast').textContent = fmtTL(tierFast);
+      document.getElementById('tierSteal').textContent = fmtTL(tierSteal);
+
+      const pill = document.getElementById('speedPill');
+      if (disc >= 25) { pill.textContent = 'Anında Kapılır'; pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-amber-400 text-black'; }
+      else if (disc >= 18) { pill.textContent = 'Kelepir Fiyat'; pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-emerald-400 text-black'; }
+      else if (disc >= 12) { pill.textContent = 'Hızlı Satılır'; pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-emerald-500 text-black'; }
+      else { pill.textContent = 'Normal Hız'; pill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap bg-zinc-600 text-white'; }
+
+      const box = document.getElementById('adjustBreakdownBox');
+      if (adj.items.length === 0) {
+        box.innerHTML = `<p class="text-zinc-400">Özelliklere göre fiyat etkisi: <span class="text-emerald-400 font-bold">Standart (%0)</span> — KM, boya/değişen, asansör, monitör vb. girdikçe otomatik hesaplanır.</p>`;
+      } else {
+        const totalColor = adj.pct < 0 ? 'text-rose-400' : 'text-emerald-400';
+        const sign = adj.pct > 0 ? '+' : '';
+        box.innerHTML = `
+          <div class="flex items-center justify-between font-bold border-b border-white/10 pb-1 mb-1">
+            <span class="text-zinc-300">Özellik / Ekspertiz Etkisi</span>
+            <span class="${totalColor}">${sign}%${adj.pct}</span>
+          </div>
+          ${adj.items.map(it => `
+            <div class="flex items-center justify-between">
+              <span class="text-zinc-400">${escapeHtml(it.label)}</span>
+              <span class="font-bold ${it.bad ? 'text-rose-400' : 'text-emerald-400'}">${it.val}</span>
+            </div>
+          `).join('')}
+        `;
+      }
+
+      document.getElementById('searchQueryInput').value = buildSearchQuery();
+      renderSearchLinks();
+      renderPosts();
+    }
+
+    function renderSearchLinks() {
+      const cat = getCat();
+      const q = (document.getElementById('searchQueryInput').value || buildSearchQuery()).trim();
+      const list = document.getElementById('searchLinksList');
+      list.innerHTML = cat.sites.map(key => {
+        const site = SITE_META[key];
+        const url = site.build(q);
+        return `
+          <a href="${url}" target="_blank" rel="noopener noreferrer"
+             class="flex items-center justify-between gap-2 p-3 rounded-xl bg-black/45 hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/35 transition">
+            <div class="min-w-0">
+              <span class="block text-sm font-bold ${site.color}">${site.name}</span>
+              <span class="block text-[11px] text-zinc-400 truncate">"${escapeHtml(q)}" — ${site.desc}</span>
+            </div>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+          </a>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function buildSpecLines() {
+      const cat = getCat();
+      const lines = [];
+      cat.fields.forEach(f => {
+        const v = state.specs[f.key];
+        if (v !== undefined && String(v).trim() !== '' && !(f.key === 'paintCount' && v === '0') && !(f.key === 'replacedCount' && v === '0') && !(f.key === 'tramer' && v === '0')) {
+          const out = f.key === 'tramer' ? fmtTL(v) : String(v).trim();
+          lines.push(`• ${f.label}: ${out}`);
+        }
+      });
+      return lines;
+    }
+
+    function renderPosts() {
+      const { adjustedMarket, fee, disc, fastSell, adj } = calcResults();
+      const title = buildTitle();
+      const specLines = buildSpecLines().join('\n');
+      const contactLine = state.sourceLink.trim() ? `🔗 *İncele / İletişim:* ${state.sourceLink.trim()}` : `📲 *Bilgi için WhatsApp:* ${CHANNEL_CONTACT}`;
+
+      const channelText =
+`*%${disc} PİYASA ALTI — ACİL SATILIK!*
+
+*${title}*
+
+${specLines}
+
+Piyasa Değeri: ~${fmtTL(adjustedMarket)}
+*PİYASA KIRICI Fiyatı:* *${fmtTL(fastSell)}*
+
+${contactLine}
+
+_Önemli: Kontrol, ekspertiz, pazarlık ve ödeme alıcı ile satıcı arasındadır. Ürünü/belgelerini görmeden kapora göndermeyin._
+_Siz de acil satılık ürününüzü paylaşmak için yazabilirsiniz._`;
+
+      const adjSummary = adj.items.length ? ` (${adj.items.map(i => i.label).join(', ')} dikkate alınarak)` : '';
+      const feeLine = fee > 0 ? `Kanal paylaşım/hizmet ücreti *${fmtTL(fee)}*'dir.` : 'Şu an ilk ilanlar kapsamında ücretsiz paylaşabiliriz.';
+
+      const sellerText =
+`Merhaba, *${title}* için piyasa araştırmasını tamamladım.
+
+Benzer emsallere göre${adjSummary} reel piyasa değeri yaklaşık *${fmtTL(adjustedMarket)}* civarındadır. *PİYASA KIRICI* kanalımızda hızlı satılması için *${fmtTL(fastSell)}* (%${disc} avantajlı) fiyatıyla paylaşmamızı öneririm.
+
+${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
+
+      document.getElementById('channelPostBox').value = channelText;
+      document.getElementById('sellerMsgBox').value = sellerText;
+      document.getElementById('openWhatsAppBtn').href = `https://wa.me/905542177932?text=${encodeURIComponent(sellerText)}`;
+    }
+
+    function renderSaved() {
+      const badge = document.getElementById('savedBadge');
+      const clearBtn = document.getElementById('clearAllSavedBtn');
+      badge.classList.toggle('hidden', state.saved.length === 0);
+      clearBtn.classList.toggle('hidden', state.saved.length === 0);
+      badge.textContent = state.saved.length;
+
+      const list = document.getElementById('savedList');
+      if (state.saved.length === 0) {
+        list.innerHTML = `
+          <div class="pk-card rounded-2xl p-6 text-center">
+            <i data-lucide="inbox" class="w-8 h-8 text-zinc-600 mx-auto mb-2"></i>
+            <p class="text-sm font-semibold text-zinc-300">Henüz kayıtlı çalışma yok</p>
+            <p class="text-xs text-zinc-500 mt-1">İlan sekmesinden "Kayıtlara Ekle" diyerek araç, bilgisayar veya ev çalışmalarını saklayabilirsin.</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = state.saved.map((item, idx) => `
+        <div class="pk-card rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-400 uppercase">${escapeHtml(item.catLabel)}</span>
+              <h3 class="text-sm font-bold text-white leading-tight">${escapeHtml(item.title)}</h3>
+              <p class="text-[11px] text-zinc-400 mt-0.5">İndirim: %${item.discount} • Ücret: ${fmtTL(item.listingFee)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[10px] text-zinc-500 line-through">${fmtTL(item.adjustedMarket)}</span>
+              <span class="block text-sm font-black text-emerald-400">${fmtTL(item.fastSell)}</span>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" data-load-idx="${idx}" class="flex-1 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold border border-emerald-500/30">
+              Tekrar Aç
+            </button>
+            <button type="button" data-del-idx="${idx}" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-bold border border-rose-500/25">
+              Sil
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-load-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.saved[Number(btn.dataset.loadIdx)];
+          if (!item) return;
+          state.category = item.category;
+          state.specs = Object.assign({}, item.specs);
+          state.baseMarketPrice = item.baseMarketPrice;
+          state.listingFee = item.listingFee;
+          state.discount = item.discount;
+          state.sourceLink = item.sourceLink || '';
+          document.getElementById('baseMarketPrice').value = state.baseMarketPrice;
+          document.getElementById('listingFee').value = state.listingFee;
+          document.getElementById('discountSlider').value = state.discount;
+          document.getElementById('sourceLinkInput').value = state.sourceLink;
+          renderCategories();
+          renderDynamicForm();
+          updateCalculationsAndOutputs();
+          switchTab('calc');
+          showToast('Kayıt yüklendi');
+        });
+      });
+
+      list.querySelectorAll('[data-del-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.saved.splice(Number(btn.dataset.delIdx), 1);
+          persistSaved();
+          renderSaved();
+          showToast('Kayıt silindi');
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateAveragePreview() {
+      const vals = ['p1', 'p2', 'p3', 'p4']
+        .map(id => Number(document.getElementById(id).value))
+        .filter(n => Number.isFinite(n) && n > 0);
+      const avg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
+      document.getElementById('avgPreview').textContent = fmtTL(avg);
+      return avg;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['calc', 'search', 'post', 'saved'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('tab-active', active);
+        btn.classList.toggle('text-zinc-400', !active);
+      });
+      if (tab === 'search') renderSearchLinks();
+      if (tab === 'post') renderPosts();
+      if (tab === 'saved') renderSaved();
+    }
+
+    // Event Dinleyicileri
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.getElementById('baseMarketPrice').addEventListener('input', e => {
+      state.baseMarketPrice = Number(e.target.value) || 0;
+      updateCalculationsAndOutputs();
+    });
+    document.getElementById('listingFee').addEventListener('input', e => {
+      state.listingFee = Number(e.target.value) || 0;
+      updateCalculationsAndOutputs();
+    });
+    document.getElementById('discountSlider').addEventListener('input', e => {
+      state.discount = Number(e.target.value) || 15;
+      updateCalculationsAndOutputs();
+    });
+    document.getElementById('sourceLinkInput').addEventListener('input', e => {
+      state.sourceLink = e.target.value;
+      renderPosts();
+    });
+
+    document.querySelectorAll('.tier-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.discount = Number(btn.dataset.tier);
+        document.getElementById('discountSlider').value = state.discount;
+        updateCalculationsAndOutputs();
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      const cat = getCat();
+      state.specs = {};
+      state.baseMarketPrice = cat.defaultPrice;
+      state.listingFee = cat.defaultFee;
+      state.discount = cat.defaultDiscount;
+      state.sourceLink = '';
+      document.getElementById('baseMarketPrice').value = state.baseMarketPrice;
+      document.getElementById('listingFee').value = state.listingFee;
+      document.getElementById('discountSlider').value = state.discount;
+      document.getElementById('sourceLinkInput').value = '';
+      renderDynamicForm();
+      updateCalculationsAndOutputs();
+      showToast('Form sıfırlandı');
+    });
+
+    document.getElementById('goSearchBtn').addEventListener('click', () => switchTab('search'));
+    document.getElementById('goPostBtn').addEventListener('click', () => switchTab('post'));
+
+    document.getElementById('refreshLinksBtn').addEventListener('click', () => {
+      renderSearchLinks();
+      showToast('Linkler güncellendi');
+    });
+
+    document.querySelectorAll('.avg-input').forEach(inp => inp.addEventListener('input', updateAveragePreview));
+
+    document.getElementById('applyAvgBtn').addEventListener('click', () => {
+      const avg = updateAveragePreview();
+      if (avg <= 0) { showToast('Önce en az 1 fiyat gir'); return; }
+      state.baseMarketPrice = avg;
+      document.getElementById('baseMarketPrice').value = avg;
+      updateCalculationsAndOutputs();
+      switchTab('calc');
+      showToast('Ortalama aktarıldı');
+    });
+
+    document.getElementById('copyChannelPostBtn').addEventListener('click', () => {
+      copyText(document.getElementById('channelPostBox').value, 'İlan metni kopyalandı!');
+    });
+    document.getElementById('copySellerMsgBtn').addEventListener('click', () => {
+      copyText(document.getElementById('sellerMsgBox').value, 'Teklif mesajı kopyalandı!');
+    });
+
+    document.getElementById('saveDealBtn').addEventListener('click', () => {
+      const { adjustedMarket, fastSell } = calcResults();
+      state.saved.unshift({
+        category: state.category,
+        catLabel: getCat().label,
+        title: buildTitle(),
+        specs: Object.assign({}, state.specs),
+        baseMarketPrice: state.baseMarketPrice,
+        adjustedMarket,
+        listingFee: state.listingFee,
+        discount: state.discount,
+        fastSell,
+        sourceLink: state.sourceLink.trim()
+      });
+      persistSaved();
+      renderSaved();
+      showToast('Kayıtlara eklendi!');
+    });
+
+    document.getElementById('clearAllSavedBtn').addEventListener('click', () => {
+      state.saved = [];
+      persistSaved();
+      renderSaved();
+      showToast('Tüm kayıtlar silindi');
+    });
+
+    const API_KEY_STORAGE = 'piyasa_kirici_gemini_key_v1';
+    let lastAiMarketPrice = 0;
+
+    function getGeminiKey() {
+      try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (e) { return ''; }
+    }
+
+    function setGeminiKey(key) {
+      try {
+        if (key) localStorage.setItem(API_KEY_STORAGE, key);
+        else localStorage.removeItem(API_KEY_STORAGE);
+      } catch (e) {}
+      updateApiBadge();
+    }
+
+    function updateApiBadge() {
+      const hasKey = Boolean(getGeminiKey().trim());
+      const lbl = document.getElementById('apiStatusLabel');
+      const btn = document.getElementById('openApiModalBtn');
+      lbl.textContent = hasKey ? 'AI Aktif' : 'AI Key';
+      btn.className = hasKey
+        ? 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 transition flex items-center gap-1'
+        : 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 text-zinc-200 border border-white/15 hover:border-emerald-500/40 transition flex items-center gap-1';
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = getGeminiKey();
+      document.getElementById('apiModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function parseTLNumber(str) {
+      if (!str) return 0;
+      const digits = String(str).replace(/[^0-9]/g, '');
+      const n = Number(digits);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    }
+
+    async function runAiMarketResearch() {
+      const apiKey = getGeminiKey().trim();
+      const box = document.getElementById('aiResultBox');
+      const loading = document.getElementById('aiLoading');
+      const errBox = document.getElementById('aiError');
+      const content = document.getElementById('aiContent');
+
+      if (!apiKey) {
+        openApiModal();
+        showToast('Önce ücretsiz API anahtarını ekle');
+        return;
+      }
+
+      const cat = getCat();
+      const specLines = buildSpecLines().join('\n') || `Kategori: ${cat.label}`;
+      const prompt = `Sen Türkiye ikinci el ve e-ticaret piyasasını iyi bilen bir fiyat uzmanısın. Google Search ile aşağıdaki ürünün GÜNCEL Türkiye piyasa emsallerini (Arabam, Sahibinden, Hepsiemlak, Emlakjet, Akakçe, Cimri, Letgo vb. açık dizinlenmiş fiyatlar) araştır ve karşılaştır.\n\nKategori: ${cat.label}\nÖzellikler:\n${specLines}\n\nYanıtını SADECE şu net formatta ver (Markdown yıldızsız, kısa ve Türkçe):\nPIYASA_DEGERI: [sadece rakam TL, ör: 850000]\nHEMEN_SAT: [sadece rakam TL, ör: 740000]\nOZET: [2-3 kısa cümleyle bulduğun emsal fiyat aralığı ve KM/boya/durum/konum karşılaştırması]`;
+
+      box.classList.remove('hidden');
+      loading.classList.remove('hidden');
+      errBox.classList.add('hidden');
+      content.classList.add('hidden');
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.2 }
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error((data && data.error && data.error.message) || `API hatası (${res.status})`);
+        }
+
+        const cand = data.candidates && data.candidates[0];
+        const rawText = (cand && cand.content && cand.content.parts ? cand.content.parts.map(p => p.text || '').join('\n') : '').trim();
+        if (!rawText) throw new Error('API boş yanıt döndürdü.');
+
+        const mMatch = rawText.match(/PIYASA_DEGERI\s*:\s*([^\n]+)/i);
+        const hMatch = rawText.match(/HEMEN_SAT\s*:\s*([^\n]+)/i);
+        const oMatch = rawText.match(/OZET\s*:\s*([\s\S]+)/i);
+
+        const foundMarket = parseTLNumber(mMatch ? mMatch[1] : '');
+        const foundFast = parseTLNumber(hMatch ? hMatch[1] : '');
+        const summary = (oMatch ? oMatch[1] : rawText).trim();
+
+        lastAiMarketPrice = foundMarket;
+        document.getElementById('aiFoundMarket').textContent = foundMarket > 0 ? fmtTL(foundMarket) : 'Belirtilmedi';
+        document.getElementById('aiFoundFast').textContent = foundFast > 0 ? fmtTL(foundFast) : (foundMarket > 0 ? fmtTL(roundSmart(foundMarket * (1 - state.discount / 100))) : 'Belirtilmedi');
+        document.getElementById('aiSummaryText').textContent = summary;
+
+        const applyBtn = document.getElementById('applyAiPriceBtn');
+        applyBtn.classList.toggle('hidden', foundMarket <= 0);
+
+        const chunks = (cand && cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || [];
+        const webSources = chunks.map(c => c.web).filter(w => w && w.uri);
+        const srcWrap = document.getElementById('aiSourcesWrap');
+        const srcList = document.getElementById('aiSourcesList');
+
+        if (webSources.length > 0) {
+          srcWrap.classList.remove('hidden');
+          const seen = new Set();
+          srcList.innerHTML = webSources.filter(w => {
+            if (seen.has(w.uri)) return false;
+            seen.add(w.uri);
+            return true;
+          }).slice(0, 6).map(w => `
+            <a href="${escapeHtml(w.uri)}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center justify-between gap-2 text-[11px] text-emerald-300 hover:text-emerald-200 bg-white/5 hover:bg-emerald-500/10 rounded-lg px-2.5 py-1.5 transition">
+              <span class="truncate">${escapeHtml(w.title || w.uri)}</span>
+              <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+            </a>
+          `).join('');
+        } else {
+          srcWrap.classList.add('hidden');
+          srcList.innerHTML = '';
+        }
+
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      } catch (err) {
+        loading.classList.add('hidden');
+        errBox.textContent = `Tarama tamamlanamadı: ${err.message || err}. API anahtarını, kotanı veya internet bağlantını kontrol edip tekrar deneyebilirsin.`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('openApiModalBtn').addEventListener('click', openApiModal);
+    document.getElementById('aiSettingsQuickBtn').addEventListener('click', openApiModal);
+    document.getElementById('closeApiModalBtn').addEventListener('click', closeApiModal);
+    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+      const k = document.getElementById('apiKeyInput').value.trim();
+      setGeminiKey(k);
+      closeApiModal();
+      showToast(k ? 'API anahtarı kaydedildi!' : 'API anahtarı temizlendi');
+    });
+    document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = '';
+      setGeminiKey('');
+      showToast('API anahtarı silindi');
+    });
+    document.getElementById('aiResearchBtn').addEventListener('click', runAiMarketResearch);
+    document.getElementById('applyAiPriceBtn').addEventListener('click', () => {
+      if (lastAiMarketPrice <= 0) return;
+      state.baseMarketPrice = lastAiMarketPrice;
+      document.getElementById('baseMarketPrice').value = lastAiMarketPrice;
+      updateCalculationsAndOutputs();
+      switchTab('calc');
+      showToast('AI piyasa değeri analize aktarıldı!');
+    });
+
+    // Başlat
+    loadSaved();
+    updateApiBadge();
+    document.getElementById('baseMarketPrice').value = state.baseMarketPrice;
+    document.getElementById('listingFee').value = state.listingFee;
+    document.getElementById('discountSlider').value = state.discount;
+    renderCategories();
+    renderDynamicForm();
+    updateCalculationsAndOutputs();
+    renderSaved();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
