@@ -255,22 +255,40 @@
             <span>Türkiye piyasası taranıyor ve emsaller karşılaştırılıyor...</span>
           </div>
           <div id="aiError" class="hidden text-rose-300 text-[11px] leading-relaxed"></div>
-          <div id="aiContent" class="hidden space-y-2">
-            <div class="grid grid-cols-2 gap-2">
-              <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2">
-                <span class="block text-[10px] text-zinc-400">Tahmini Piyasa</span>
-                <span id="aiFoundMarket" class="text-sm font-black text-white">-</span>
+          <div id="aiContent" class="hidden space-y-2.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-bold uppercase tracking-wider text-zinc-400">AI Fiyat Analiz Raporu</span>
+              <span id="aiModelUsedBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">-</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center">
+              <div class="bg-white/5 border border-white/10 rounded-lg p-2">
+                <span class="block text-[9px] text-zinc-400">En Düşük</span>
+                <span id="aiFoundLow" class="text-[11px] font-bold text-zinc-200">-</span>
               </div>
-              <div class="bg-emerald-500/20 border border-emerald-500/40 rounded-lg p-2">
-                <span class="block text-[10px] text-emerald-200">Önerilen Hemen Sat</span>
-                <span id="aiFoundFast" class="text-sm font-black text-emerald-300">-</span>
+              <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2">
+                <span class="block text-[9px] text-emerald-200">Emsal Piyasa</span>
+                <span id="aiFoundMarket" class="text-[12px] font-black text-white">-</span>
+              </div>
+              <div class="bg-white/5 border border-white/10 rounded-lg p-2">
+                <span class="block text-[9px] text-zinc-400">En Yüksek</span>
+                <span id="aiFoundHigh" class="text-[11px] font-bold text-zinc-200">-</span>
               </div>
             </div>
+            <div class="bg-emerald-500/20 border border-emerald-500/45 rounded-xl p-2.5 flex items-center justify-between">
+              <div>
+                <span class="block text-[10px] font-bold text-emerald-200 uppercase">Önerilen Hemen Sat Fiyatı</span>
+                <span id="aiFoundFast" class="text-xl font-black text-emerald-300">-</span>
+              </div>
+              <span id="aiConfidenceBadge" class="text-[10px] font-bold px-2 py-1 rounded-md bg-black/40 text-zinc-200 border border-white/15">Güven: -</span>
+            </div>
             <p id="aiSummaryText" class="text-[11px] text-zinc-200 leading-relaxed whitespace-pre-wrap"></p>
-            <button type="button" id="applyAiPriceBtn" class="hidden w-full py-2 rounded-lg bg-emerald-500 text-black font-extrabold text-[11px]">
-              Bulunan Fiyatı Analize Aktar
+            <div id="aiSellTipWrap" class="hidden bg-black/40 border border-emerald-500/20 rounded-lg p-2 text-[11px] text-emerald-200">
+              <strong class="text-emerald-400">Satış / Pazarlık İpucu:</strong> <span id="aiSellTipText"></span>
+            </div>
+            <button type="button" id="applyAiPriceBtn" class="hidden w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs transition">
+              Piyasa &amp; Hemen Sat Fiyatını Analize Aktar
             </button>
-            <div id="aiSourcesWrap" class="hidden pt-1 border-t border-white/10 space-y-1">
+            <div id="aiSourcesWrap" class="hidden pt-1.5 border-t border-white/10 space-y-1">
               <span class="block text-[10px] font-bold text-zinc-400 uppercase">Bulunan Kaynak Linkleri</span>
               <div id="aiSourcesList" class="space-y-1"></div>
             </div>
@@ -392,6 +410,14 @@
       <div>
         <label for="apiKeyInput" class="pk-label">Gemini API Key</label>
         <input id="apiKeyInput" type="password" placeholder="AQ... veya API anahtarını yapıştır" class="pk-input font-mono text-xs" />
+      </div>
+      <div>
+        <label for="apiModelSelect" class="pk-label">Model Seçimi (Ücretsiz Sürüm Önceliği)</label>
+        <select id="apiModelSelect" class="pk-input text-xs">
+          <option value="auto">Otomatik (Önce 2.5 Pro → yoksa 2.5 Flash)</option>
+          <option value="gemini-2.5-pro">Gemini 2.5 Pro (En Güçlü)</option>
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash (En Hızlı / Kararlı)</option>
+        </select>
       </div>
       <div class="flex gap-2">
         <button type="button" id="clearApiKeyBtn" class="px-3 py-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/25 text-xs font-bold">
@@ -1202,10 +1228,16 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
     });
 
     const API_KEY_STORAGE = 'piyasa_kirici_gemini_key_v1';
+    const API_MODEL_STORAGE = 'piyasa_kirici_gemini_model_v1';
     let lastAiMarketPrice = 0;
+    let lastAiFastPrice = 0;
 
     function getGeminiKey() {
       try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch (e) { return ''; }
+    }
+
+    function getPreferredModel() {
+      try { return localStorage.getItem(API_MODEL_STORAGE) || 'auto'; } catch (e) { return 'auto'; }
     }
 
     function setGeminiKey(key) {
@@ -1214,6 +1246,10 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
         else localStorage.removeItem(API_KEY_STORAGE);
       } catch (e) {}
       updateApiBadge();
+    }
+
+    function setPreferredModel(model) {
+      try { localStorage.setItem(API_MODEL_STORAGE, model || 'auto'); } catch (e) {}
     }
 
     function updateApiBadge() {
@@ -1228,6 +1264,7 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
 
     function openApiModal() {
       document.getElementById('apiKeyInput').value = getGeminiKey();
+      document.getElementById('apiModelSelect').value = getPreferredModel();
       document.getElementById('apiModal').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
     }
@@ -1236,11 +1273,61 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
       document.getElementById('apiModal').classList.add('hidden');
     }
 
-    function parseTLNumber(str) {
-      if (!str) return 0;
-      const digits = String(str).replace(/[^0-9]/g, '');
+    // Türkçe fiyat metinlerini (1.250.000,50 TL / 2,5 milyon / 45 bin vb.) hatasız çözer
+    function parseTLNumber(raw) {
+      if (!raw) return 0;
+      let s = String(raw).toLowerCase().trim();
+      s = s.replace(/tl|₺|türk lirası/gi, '').trim();
+
+      // "2.5 milyon" / "2,5 milyon" / "2 mn"
+      const milMatch = s.match(/([0-9]+(?:[.,][0-9]+)?)\s*(milyon|mn\b)/i);
+      if (milMatch) {
+        const num = parseFloat(milMatch[1].replace(',', '.'));
+        if (Number.isFinite(num) && num > 0) return Math.round(num * 1000000);
+      }
+      // "45 bin" / "45k"
+      const binMatch = s.match(/([0-9]+(?:[.,][0-9]+)?)\s*(bin\b|k\b)/i);
+      if (binMatch) {
+        const num = parseFloat(binMatch[1].replace(',', '.'));
+        if (Number.isFinite(num) && num > 0) return Math.round(num * 1000);
+      }
+
+      // İlk sayı bloğunu al (aralık verilirse ilkini çek)
+      const numTokenMatch = s.match(/[0-9][0-9.,]*/);
+      if (!numTokenMatch) return 0;
+      let token = numTokenMatch[0];
+
+      // Sondaki kuruş kısmını (virgül veya nokta + 1-2 hane) at: 850.000,50 -> 850.000
+      if (/,\d{1,2}$/.test(token)) {
+        token = token.replace(/,\d{1,2}$/, '');
+      } else if (/\.\d{1,2}$/.test(token) && (token.match(/\./g) || []).length === 1 && token.split('.')[0].length <= 6) {
+        // Tek noktalı ondalık gibi görünüyorsa kuruşu at
+        token = token.replace(/\.\d{1,2}$/, '');
+      }
+
+      const digits = token.replace(/[^0-9]/g, '');
       const n = Number(digits);
-      return Number.isFinite(n) && n > 0 ? n : 0;
+      return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+    }
+
+    async function callGeminiWithModel(modelName, apiKey, prompt) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }],
+          generationConfig: { temperature: 0.15 }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = (data && data.error && data.error.message) || `API hatası (${res.status})`;
+        const err = new Error(msg);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
     }
 
     async function runAiMarketResearch() {
@@ -1257,49 +1344,114 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
       }
 
       const cat = getCat();
+      const userEnteredText = Object.values(state.specs).filter(v => String(v || '').trim() !== '').length;
+      if (userEnteredText < 2) {
+        showToast('Daha doğru fiyat için önce en az marka/model/şehir gir');
+      }
+
       const specLines = buildSpecLines().join('\n') || `Kategori: ${cat.label}`;
-      const prompt = `Sen Türkiye ikinci el ve e-ticaret piyasasını iyi bilen bir fiyat uzmanısın. Google Search ile aşağıdaki ürünün GÜNCEL Türkiye piyasa emsallerini (Arabam, Sahibinden, Hepsiemlak, Emlakjet, Akakçe, Cimri, Letgo vb. açık dizinlenmiş fiyatlar) araştır ve karşılaştır.\n\nKategori: ${cat.label}\nÖzellikler:\n${specLines}\n\nYanıtını SADECE şu net formatta ver (Markdown yıldızsız, kısa ve Türkçe):\nPIYASA_DEGERI: [sadece rakam TL, ör: 850000]\nHEMEN_SAT: [sadece rakam TL, ör: 740000]\nOZET: [2-3 kısa cümleyle bulduğun emsal fiyat aralığı ve KM/boya/durum/konum karşılaştırması]`;
+      const prompt = `Sen Türkiye ikinci el, emlak, otomotiv ve teknoloji piyasasını çok iyi bilen gerçekçi bir değerleme uzmanısın. Bugün Aralık 2026.
+Google Search kullanarak aşağıdaki ürünün GÜNCEL Türkiye (TL) piyasa emsallerini araştır (Arabam, Sahibinden, Hepsiemlak, Emlakjet, Akakçe, Cimri, Letgo vb. açık dizinlenmiş fiyatlar).
+
+KURALLAR:
+- Fiyatları ASLA uydurma veya kuruş/ondalık ekleme.
+- Araçta KM, model yılı, boyalı/değişen parça sayısı, tramer ve ağır hasar kaydını; bilgisayarda işlemci/ekran kartı/RAM/monitör/garanti durumunu; evde il/ilçe/mahalle/oda/bina yaşı/asansör/ısınmayı mutlaka fiyata yansıt.
+- HEMEN_SAT fiyatı, piyasa ortalamasının genelde %10-%20 altında, gerçekten 1-5 günde nakde dönecek gerçekçi fiyat olmalı.
+- Tüm fiyat alanlarına SADECE düz tam sayı TL yaz (örnek: 850000). Nokta, virgül, TL, milyon yazma.
+
+Kategori: ${cat.label}
+Girilen Özellikler:
+${specLines}
+
+Yanıtını SADECE şu net etiketlerle ver (Markdown yıldızı kullanma):
+EN_DUSUK: [tam sayı TL]
+ORTALAMA: [tam sayı TL]
+EN_YUKSEK: [tam sayı TL]
+HEMEN_SAT: [tam sayı TL]
+GUVEN: [Yüksek / Orta / Düşük]
+OZET: [2-3 kısa Türkçe cümleyle bulduğun emsal aralığı ve neden bu fiyatı çıkardığın]
+IPUCU: [1 kısa cümleyle satıcıyla pazarlıkta veya ilanda vurgulanacak en güçlü nokta]`;
 
       box.classList.remove('hidden');
       loading.classList.remove('hidden');
       errBox.classList.add('hidden');
       content.classList.add('hidden');
 
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }],
-            generationConfig: { temperature: 0.2 }
-          })
-        });
+      const pref = getPreferredModel();
+      const chain = pref === 'auto'
+        ? ['gemini-2.5-pro', 'gemini-2.5-flash']
+        : pref === 'gemini-2.5-pro'
+          ? ['gemini-2.5-pro', 'gemini-2.5-flash']
+          : ['gemini-2.5-flash'];
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error((data && data.error && data.error.message) || `API hatası (${res.status})`);
+      let data = null;
+      let usedModel = '';
+      let lastErr = null;
+
+      for (const m of chain) {
+        try {
+          data = await callGeminiWithModel(m, apiKey, prompt);
+          usedModel = m;
+          break;
+        } catch (err) {
+          lastErr = err;
+          // 403/401 anahtar hatasında boşuna diğer modele geçme
+          if (err && (err.status === 401 || (err.status === 403 && /key/i.test(err.message)))) {
+            break;
+          }
         }
+      }
 
+      if (!data) {
+        loading.classList.add('hidden');
+        errBox.textContent = `Tarama tamamlanamadı: ${(lastErr && lastErr.message) || 'Bilinmeyen hata'}. API anahtarını veya ücretsiz kota limitini kontrol edip tekrar dene.`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      try {
         const cand = data.candidates && data.candidates[0];
         const rawText = (cand && cand.content && cand.content.parts ? cand.content.parts.map(p => p.text || '').join('\n') : '').trim();
         if (!rawText) throw new Error('API boş yanıt döndürdü.');
 
-        const mMatch = rawText.match(/PIYASA_DEGERI\s*:\s*([^\n]+)/i);
-        const hMatch = rawText.match(/HEMEN_SAT\s*:\s*([^\n]+)/i);
-        const oMatch = rawText.match(/OZET\s*:\s*([\s\S]+)/i);
+        const getField = (key) => {
+          const re = new RegExp(`${key}\\s*:\\s*([^\\n]+)`, 'i');
+          const m = rawText.match(re);
+          return m ? m[1].trim() : '';
+        };
 
-        const foundMarket = parseTLNumber(mMatch ? mMatch[1] : '');
-        const foundFast = parseTLNumber(hMatch ? hMatch[1] : '');
-        const summary = (oMatch ? oMatch[1] : rawText).trim();
+        const lowVal = parseTLNumber(getField('EN_DUSUK'));
+        const avgVal = parseTLNumber(getField('ORTALAMA')) || parseTLNumber(getField('PIYASA_DEGERI'));
+        const highVal = parseTLNumber(getField('EN_YUKSEK'));
+        let fastVal = parseTLNumber(getField('HEMEN_SAT'));
+        const confVal = getField('GUVEN') || 'Orta';
+        const oMatch = rawText.match(/OZET\s*:\s*([\s\S]*?)(?=\n\s*IPUCU\s*:|$)/i);
+        const tipVal = getField('IPUCU');
+        const summary = (oMatch ? oMatch[1] : rawText).replace(/\*\*/g, '').trim();
 
-        lastAiMarketPrice = foundMarket;
-        document.getElementById('aiFoundMarket').textContent = foundMarket > 0 ? fmtTL(foundMarket) : 'Belirtilmedi';
-        document.getElementById('aiFoundFast').textContent = foundFast > 0 ? fmtTL(foundFast) : (foundMarket > 0 ? fmtTL(roundSmart(foundMarket * (1 - state.discount / 100))) : 'Belirtilmedi');
+        if (!fastVal && avgVal > 0) fastVal = roundSmart(avgVal * (1 - state.discount / 100));
+
+        lastAiMarketPrice = avgVal;
+        lastAiFastPrice = fastVal;
+
+        document.getElementById('aiModelUsedBadge').textContent = usedModel === 'gemini-2.5-pro' ? 'Gemini 2.5 Pro' : 'Gemini 2.5 Flash';
+        document.getElementById('aiFoundLow').textContent = lowVal > 0 ? fmtTL(lowVal) : '-';
+        document.getElementById('aiFoundMarket').textContent = avgVal > 0 ? fmtTL(avgVal) : 'Belirtilmedi';
+        document.getElementById('aiFoundHigh').textContent = highVal > 0 ? fmtTL(highVal) : '-';
+        document.getElementById('aiFoundFast').textContent = fastVal > 0 ? fmtTL(fastVal) : 'Belirtilmedi';
+        document.getElementById('aiConfidenceBadge').textContent = `Güven: ${confVal}`;
         document.getElementById('aiSummaryText').textContent = summary;
 
+        const tipWrap = document.getElementById('aiSellTipWrap');
+        if (tipVal) {
+          document.getElementById('aiSellTipText').textContent = tipVal.replace(/\*\*/g, '');
+          tipWrap.classList.remove('hidden');
+        } else {
+          tipWrap.classList.add('hidden');
+        }
+
         const applyBtn = document.getElementById('applyAiPriceBtn');
-        applyBtn.classList.toggle('hidden', foundMarket <= 0);
+        applyBtn.classList.toggle('hidden', avgVal <= 0);
 
         const chunks = (cand && cand.groundingMetadata && cand.groundingMetadata.groundingChunks) || [];
         const webSources = chunks.map(c => c.web).filter(w => w && w.uri);
@@ -1330,7 +1482,7 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
         if (window.lucide) lucide.createIcons();
       } catch (err) {
         loading.classList.add('hidden');
-        errBox.textContent = `Tarama tamamlanamadı: ${err.message || err}. API anahtarını, kotanı veya internet bağlantını kontrol edip tekrar deneyebilirsin.`;
+        errBox.textContent = `Yanıt çözümlenemedi: ${err.message || err}`;
         errBox.classList.remove('hidden');
       }
     }
@@ -1340,9 +1492,11 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
     document.getElementById('closeApiModalBtn').addEventListener('click', closeApiModal);
     document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
       const k = document.getElementById('apiKeyInput').value.trim();
+      const m = document.getElementById('apiModelSelect').value;
       setGeminiKey(k);
+      setPreferredModel(m);
       closeApiModal();
-      showToast(k ? 'API anahtarı kaydedildi!' : 'API anahtarı temizlendi');
+      showToast(k ? 'API anahtarı ve model kaydedildi!' : 'API anahtarı temizlendi');
     });
     document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
       document.getElementById('apiKeyInput').value = '';
@@ -1354,9 +1508,15 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
       if (lastAiMarketPrice <= 0) return;
       state.baseMarketPrice = lastAiMarketPrice;
       document.getElementById('baseMarketPrice').value = lastAiMarketPrice;
+      if (lastAiFastPrice > 0 && lastAiFastPrice < lastAiMarketPrice) {
+        const impliedDisc = Math.round((1 - lastAiFastPrice / lastAiMarketPrice) * 100);
+        const clamped = Math.max(5, Math.min(40, impliedDisc));
+        state.discount = clamped;
+        document.getElementById('discountSlider').value = clamped;
+      }
       updateCalculationsAndOutputs();
       switchTab('calc');
-      showToast('AI piyasa değeri analize aktarıldı!');
+      showToast('AI piyasa ve hemen sat fiyatı aktarıldı!');
     });
 
     // Başlat
