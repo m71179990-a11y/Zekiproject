@@ -79,7 +79,7 @@
         </div>
         <div>
           <h1 class="text-base font-black tracking-tight leading-none text-white">PİYASA KIRICI</h1>
-          <p class="text-[11px] text-emerald-400 font-medium mt-0.5">A'dan Z'ye Hemen Sat &amp; Fiyat Analiz</p>
+          <p class="text-[11px] text-emerald-400 font-medium mt-0.5">A'dan Z'ye Hemen Sat &amp; Fiyat Analiz • v3</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -165,6 +165,9 @@
             <span>%25 Kelepir</span>
             <span>%40 Acil</span>
           </div>
+          <p id="highDiscountWarn" class="hidden text-[10px] text-amber-300 font-semibold mt-1">
+            Dikkat: Yüksek indirim (%25+) seçili — ekspertiz düşüşüyle birleşince fiyat çok düşebilir.
+          </p>
         </div>
 
         <!-- Otomatik Özellik Etkisi Özeti -->
@@ -921,6 +924,8 @@
     function updateCalculationsAndOutputs() {
       const { disc, adj, adjustedMarket, fastSell, savings, sellerNet, tierNormal, tierFast, tierSteal } = calcResults();
       document.getElementById('discountBadge').textContent = `%${disc}`;
+      const hdw = document.getElementById('highDiscountWarn');
+      if (hdw) hdw.classList.toggle('hidden', disc <= 25);
       document.getElementById('adjustedMarketPrice').textContent = fmtTL(adjustedMarket);
       document.getElementById('fastSellPrice').textContent = fmtTL(fastSell);
       document.getElementById('savingsAmount').textContent = fmtTL(savings);
@@ -1380,12 +1385,12 @@ IPUCU: [1 kısa cümleyle satıcıyla pazarlıkta veya ilanda vurgulanacak en g�
 
       const pref = getPreferredModel();
       const chain = pref === 'auto'
-        ? ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash']
-        : [pref, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'].filter((v, i, a) => a.indexOf(v) === i);
+        ? ['gemini-3.5-flash-lite', 'gemini-3.5-flash']
+        : [pref, 'gemini-3.5-flash-lite'].filter((v, i, a) => a.indexOf(v) === i);
 
       let data = null;
       let usedModel = '';
-      let lastErr = null;
+      const errors = [];
 
       for (const m of chain) {
         try {
@@ -1393,8 +1398,7 @@ IPUCU: [1 kısa cümleyle satıcıyla pazarlıkta veya ilanda vurgulanacak en g�
           usedModel = m;
           break;
         } catch (err) {
-          lastErr = err;
-          // 403/401 anahtar hatasında boşuna diğer modele geçme
+          errors.push(`${m}: ${(err && err.message) || 'hata'}`);
           if (err && (err.status === 401 || (err.status === 403 && /key/i.test(err.message)))) {
             break;
           }
@@ -1403,7 +1407,7 @@ IPUCU: [1 kısa cümleyle satıcıyla pazarlıkta veya ilanda vurgulanacak en g�
 
       if (!data) {
         loading.classList.add('hidden');
-        errBox.textContent = `Tarama tamamlanamadı: ${(lastErr && lastErr.message) || 'Bilinmeyen hata'}. API anahtarını veya ücretsiz kota limitini kontrol edip tekrar dene.`;
+        errBox.textContent = `Tarama tamamlanamadı (${errors.join(' | ')}). API anahtarını veya ücretsiz kota limitini kontrol edip tekrar dene.`;
         errBox.classList.remove('hidden');
         return;
       }
