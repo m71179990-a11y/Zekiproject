@@ -79,7 +79,7 @@
         </div>
         <div>
           <h1 class="text-base font-black tracking-tight leading-none text-white">PİYASA KIRICI</h1>
-          <p class="text-[11px] text-emerald-400 font-medium mt-0.5">A'dan Z'ye Hemen Sat &amp; Fiyat Analiz • v3</p>
+          <p class="text-[11px] text-emerald-400 font-medium mt-0.5">A'dan Z'ye Hemen Sat &amp; Fiyat Analiz • v4</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5">
@@ -1316,15 +1316,16 @@ ${feeLine} Uygunsa onaylamanızla birlikte hemen kanala alalım.`;
       return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
     }
 
-    async function callGeminiWithModel(modelName, apiKey, prompt) {
+    async function callGeminiWithModel(modelName, apiKey, prompt, useSearch = true) {
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.15 }
+      };
+      if (useSearch) body.tools = [{ google_search: {} }];
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: { temperature: 0.15 }
-        })
+        body: JSON.stringify(body)
       });
       const data = await res.json();
       if (!res.ok) {
@@ -1390,17 +1391,45 @@ IPUCU: [1 kısa cümleyle satıcıyla pazarlıkta veya ilanda vurgulanacak en g�
 
       let data = null;
       let usedModel = '';
+      let usedSearch = false;
       const errors = [];
+      let authFatal = false;
 
+      // 1) Try with Google Search grounding first (works on Paid Tier 1+ with 5,000 free monthly searches)
       for (const m of chain) {
         try {
-          data = await callGeminiWithModel(m, apiKey, prompt);
+          data = await callGeminiWithModel(m, apiKey, prompt, true);
           usedModel = m;
+          usedSearch = true;
           break;
         } catch (err) {
-          errors.push(`${m}: ${(err && err.message) || 'hata'}`);
-          if (err && (err.status === 401 || (err.status === 403 && /key/i.test(err.message)))) {
+          const emsg = (err && err.message) || 'hata';
+          errors.push(`${m} (arama): ${emsg}`);
+          if (err && (err.status === 401 || (err.status === 403 && /key/i.test(emsg)))) {
+            authFatal = true;
             break;
+          }
+        }
+      }
+
+      // 2) Free Tier fallback: Google Search grounding is unavailable on Free Tier; retry without tools
+      if (!data && !authFatal) {
+        const noSearchPrompt = prompt.replace(
+          'Google Search kullanarak aşağıdaki ürünün GÜNCEL Türkiye (TL) piyasa emsallerini araştır (Arabam, Sahibinden, Hepsiemlak, Emlakjet, Akakçe, Cimri, Letgo vb. açık dizinlenmiş fiyatlar).',
+          'Canlı internet araması olmadan, Türkiye 2026 ikinci el / emlak / otomotiv / teknoloji piyasasındaki güncel bilgi birikimine göre aşağıdaki ürün için en gerçekçi TL piyasa aralığını tahmin et (belirsizlik varsa GUVEN alanını Orta veya Düşük yaz).'
+        );
+        for (const m of chain) {
+          try {
+            data = await callGeminiWithModel(m, apiKey, noSearchPrompt, false);
+            usedModel = m;
+            usedSearch = false;
+            break;
+          } catch (err) {
+            const emsg = (err && err.message) || 'hata';
+            errors.push(`${m} (ücretsiz): ${emsg}`);
+            if (err && (err.status === 401 || (err.status === 403 && /key/i.test(emsg)))) {
+              break;
+            }
           }
         }
       }
@@ -1437,13 +1466,15 @@ IPUCU: [1 kısa cümleyle satıcıyla pazarlıkta veya ilanda vurgulanacak en g�
         lastAiMarketPrice = avgVal;
         lastAiFastPrice = fastVal;
 
-        document.getElementById('aiModelUsedBadge').textContent = usedModel.replace('gemini-', 'Gemini ');
+        const modeLabel = usedSearch ? 'Canlı Arama' : 'Ücretsiz Tahmin';
+        document.getElementById('aiModelUsedBadge').textContent = `${usedModel.replace('gemini-', 'Gemini ')} • ${modeLabel}`;
         document.getElementById('aiFoundLow').textContent = lowVal > 0 ? fmtTL(lowVal) : '-';
         document.getElementById('aiFoundMarket').textContent = avgVal > 0 ? fmtTL(avgVal) : 'Belirtilmedi';
         document.getElementById('aiFoundHigh').textContent = highVal > 0 ? fmtTL(highVal) : '-';
         document.getElementById('aiFoundFast').textContent = fastVal > 0 ? fmtTL(fastVal) : 'Belirtilmedi';
         document.getElementById('aiConfidenceBadge').textContent = `Güven: ${confVal}`;
-        document.getElementById('aiSummaryText').textContent = summary;
+        const modeNote = usedSearch ? '' : 'Not: Ücretsiz anahtarda canlı Google Arama kapalı olduğu için bu fiyat AI piyasa bilgisinden tahmin edildi; aşağıdaki ilan sitelerinden 1-2 emsal doğrulamanı öneririm.\n\n';
+        document.getElementById('aiSummaryText').textContent = modeNote + summary;
 
         const tipWrap = document.getElementById('aiSellTipWrap');
         if (tipVal) {
